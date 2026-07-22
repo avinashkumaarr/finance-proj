@@ -87,11 +87,11 @@ export default function Home() {
                 <div key={e.id} className="flex justify-between items-center p-4 hover:bg-navy-50 dark:hover:bg-navy-900/30 transition-colors">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-navy-100 dark:bg-navy-800 flex items-center justify-center text-lg">
-                      {e.category.charAt(0)}
+                      {e.category?.charAt(0) || '?'}
                     </div>
                     <div>
-                      <p className="font-semibold text-navy-900 dark:text-white leading-tight">{e.category}</p>
-                      <p className="text-xs text-navy-500">{e.purpose || format(parseISO(e.date), 'MMM dd, yyyy')}</p>
+                      <p className="font-semibold text-navy-900 dark:text-white leading-tight">{e.category || 'Unknown'}</p>
+                      <p className="text-xs text-navy-500">{e.purpose || (e.date ? format(parseISO(e.date), 'MMM dd, yyyy') : 'No Date')}</p>
                     </div>
                   </div>
                   <div className="text-right">

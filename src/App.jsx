@@ -14,6 +14,7 @@ import Insights from './pages/Insights';
 import BudgetGoal from './pages/BudgetGoal';
 import History from './pages/History';
 import Settings from './pages/Settings';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuthStore();
@@ -23,14 +24,22 @@ const ProtectedRoute = ({ children }) => {
     <>
       <Navbar />
       <main className="min-h-[calc(100vh-60px)] bg-navy-50 dark:bg-charcoal text-navy-900 dark:text-white pb-16 md:pb-0">
-        {children}
+        <ErrorBoundary>
+          {children}
+        </ErrorBoundary>
       </main>
     </>
   );
 };
 
 export default function App() {
-  const { loading } = useAuthStore();
+  const { loading, user } = useAuthStore();
+
+  React.useEffect(() => {
+    if (!user) {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [user]);
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center bg-navy-50 dark:bg-charcoal text-navy-900 dark:text-white font-bold text-2xl">SpendWise...</div>;
@@ -38,22 +47,25 @@ export default function App() {
 
   return (
     <Router>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/signup/step1" element={<AuthStep1 />} />
-        <Route path="/signup/step2" element={<AuthStep2 />} />
-        <Route path="/signin" element={<SignIn />} />
-        
-        <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="/add-expense" element={<ProtectedRoute><AddExpense /></ProtectedRoute>} />
-        <Route path="/insights" element={<ProtectedRoute><Insights /></ProtectedRoute>} />
-        <Route path="/budget-goal" element={<ProtectedRoute><BudgetGoal /></ProtectedRoute>} />
-        <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-        <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-        
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/signup/step1" element={<AuthStep1 />} />
+          <Route path="/signup/step2" element={<AuthStep2 />} />
+          <Route path="/signin" element={<SignIn />} />
+          
+          <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/add-expense" element={<ProtectedRoute><AddExpense /></ProtectedRoute>} />
+          <Route path="/insights" element={<ProtectedRoute><Insights /></ProtectedRoute>} />
+          <Route path="/budget-goal" element={<ProtectedRoute><BudgetGoal /></ProtectedRoute>} />
+          <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+          
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ErrorBoundary>
     </Router>
   );
 }
+

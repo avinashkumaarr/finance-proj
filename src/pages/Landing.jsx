@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { ArrowRight, PieChart, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, PieChart, ShieldCheck, Zap, Smartphone } from 'lucide-react';
 
 export default function Landing() {
   const { user } = useAuthStore();
@@ -29,9 +29,15 @@ export default function Landing() {
         <p className="text-lg md:text-xl text-navy-600 dark:text-navy-300 max-w-2xl mb-10">
           Smart spending, personalized insights, and AI-powered advice to help you reach your financial goals faster.
         </p>
-        <Link to="/signup/step1" className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-2xl text-lg font-bold transition-all hover:shadow-lg hover:-translate-y-1">
-          Get Started <ArrowRight size={20} />
-        </Link>
+        
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Link to="/signup/step1" className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-2xl text-lg font-bold transition-all hover:shadow-lg hover:-translate-y-1">
+            Get Started <ArrowRight size={20} />
+          </Link>
+          <a href="/spendwise.apk" download className="flex items-center gap-2 bg-white dark:bg-navy-800 text-navy-900 dark:text-white border-2 border-navy-200 dark:border-navy-700 hover:border-emerald-500 px-8 py-4 rounded-2xl text-lg font-bold transition-all hover:shadow-lg hover:-translate-y-1">
+            <Smartphone size={20} className="text-emerald-500" /> Download APK
+          </a>
+        </div>
         
         <div className="mt-24 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="p-6 bg-white dark:bg-navy-900/40 rounded-2xl shadow-sm text-left border border-navy-100 dark:border-navy-800">

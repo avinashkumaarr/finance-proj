@@ -14,43 +14,45 @@ export function useInsights() {
   const [loading, setLoading] = useState(false);
 
   const getCachedInsight = async (type) => {
-    if (!user) return null;
-    const { data } = await supabase
-      .from('insights_cache')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('insight_type', type)
-      .order('generated_at', { ascending: false })
-      .limit(1)
-      .single();
+    if (!user || user.id === 'demo-user') return null;
+    try {
+      const { data } = await supabase
+        .from('insights_cache')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('insight_type', type)
+        .order('generated_at', { ascending: false })
+        .limit(1)
+        .single();
 
-    if (data) {
-      // Return cached if less than 7 days old
-      const ageInDays = differenceInDays(new Date(), new Date(data.generated_at));
-      if (ageInDays < 7) {
-        return data.content;
+      if (data) {
+        const ageInDays = differenceInDays(new Date(), new Date(data.generated_at));
+        if (ageInDays < 7) {
+          return data.content;
+        }
       }
-    }
+    } catch {}
     return null;
   };
 
   const saveInsight = async (type, content) => {
-    if (!user) return;
-    await supabase.from('insights_cache').upsert([{
-      user_id: user.id,
-      insight_type: type,
-      content,
-      generated_at: new Date().toISOString()
-    }], { onConflict: 'user_id,insight_type' }); // Note: Supabase upsert needs a unique constraint if we use onConflict, but we'll just insert unless we defined a unique constraint. Actually, the schema doesn't have unique on (user_id, insight_type). We'll just delete older ones and insert.
-    
-    // Cleanup old insights to avoid clutter
-    await supabase.from('insights_cache')
-      .delete()
-      .eq('user_id', user.id)
-      .eq('insight_type', type)
-      .lt('generated_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+    if (!user || user.id === 'demo-user') return;
+    try {
+      await supabase.from('insights_cache').upsert([{
+        user_id: user.id,
+        insight_type: type,
+        content,
+        generated_at: new Date().toISOString()
+      }], { onConflict: 'user_id,insight_type' });
       
-    await supabase.from('insights_cache').insert([{user_id: user.id, insight_type: type, content}]);
+      await supabase.from('insights_cache')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('insight_type', type)
+        .lt('generated_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+        
+      await supabase.from('insights_cache').insert([{user_id: user.id, insight_type: type, content}]);
+    } catch {}
   };
 
   const fetchInsights = useCallback(async (expenses, budgets, forceRefresh = false) => {

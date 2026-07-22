@@ -1,3 +1,4 @@
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { Home, LayoutDashboard, PlusCircle, Lightbulb, PieChart, History, Settings, LogOut } from 'lucide-react';
