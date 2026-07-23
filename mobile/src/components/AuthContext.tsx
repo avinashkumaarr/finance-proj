@@ -35,15 +35,34 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   useEffect(() => {
+    let settled = false;
+
+    // Safety timeout: if Supabase hangs (bad URL, no network), force loading=false after 5s
+    const timeout = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        console.warn('Supabase getSession timed out — booting in offline/demo mode');
+        setLoading(false);
+      }
+    }, 5000);
+
     supabase.auth.getSession()
       .then(({ data: { session } }) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          setSession(session);
+          setUser(session?.user ?? null);
+          setLoading(false);
+        }
       })
       .catch((err) => {
-        console.warn('Network/DNS offline or unreachable, booting gracefully:', err?.message || err);
-        setLoading(false);
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          console.warn('Network/DNS offline or unreachable, booting gracefully:', err?.message || err);
+          setLoading(false);
+        }
       });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -51,7 +70,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      clearTimeout(timeout);
+      subscription.unsubscribe();
+    };
   }, []);
 
   return (
